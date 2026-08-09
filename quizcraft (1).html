@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>QuizCraft AI — Next-Gen Study Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Dark theme (default) */
+  --bg:#080a0f;--bg2:#0e1117;--bg3:#141820;--bg4:#1c2130;--bg5:#242a38;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.13);--border3:rgba(255,255,255,.22);
+  --text:#eef0f8;--text2:#8892aa;--text3:#4a5168;
+  --accent:#5865f2;--accent2:#7c87f5;--accent3:#a5aeff;
+  --green:#22d3a5;--red:#f0516a;--amber:#f5a623;--teal:#06b6d4;--pink:#e879f9;--orange:#fb923c;
+  --r:10px;--r2:16px;--r3:22px;
+  --shadow:0 8px 32px rgba(0,0,0,.5);
+  --glow:0 0 40px rgba(88,101,242,.18);
+}
+[data-theme="light"]{
+  --bg:#f0f2f8;--bg2:#fafbff;--bg3:#e8ecf5;--bg4:#dde2ef;--bg5:#cdd4e5;
+  --border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.14);--border3:rgba(0,0,0,.22);
+  --text:#0e1117;--text2:#4a5168;--text3:#8892aa;
+  --shadow:0 4px 24px rgba(0,0,0,.12);
+  --glow:0 0 40px rgba(88,101,242,.1);
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;font-family:'Cabinet Grotesk',sans-serif;overflow-x:hidden;transition:background .3s,color .3s}
+h1,h2,h3,h4,h5{font-family:'Clash Display',sans-serif}
+button,input,textarea,select{font-family:inherit}
+input,textarea,select{outline:none}
+button{cursor:pointer;border:none}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:3px}
+
+/* ───── Layout ───── */
+#app{display:flex;min-height:100vh;position:relative}
+.sidebar{width:256px;background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:20;
+  transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.sidebar.closed{transform:translateX(-256px)}
+.main{margin-left:256px;flex:1;padding:36px;min-height:100vh;transition:margin .28s cubic-bezier(.4,0,.2,1);max-width:calc(100vw - 256px)}
+.main.full{margin-left:0;max-width:100vw}
+
+/* ───── Sidebar ───── */
+.logo{padding:22px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px}
+.logo-icon{width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,var(--accent),var(--teal));
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+  box-shadow:0 0 20px rgba(88,101,242,.35)}
+.logo-text{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.3px}
+.logo-badge{font-size:10px;background:var(--accent);color:#fff;padding:2px 6px;border-radius:4px;font-weight:600;margin-left:4px}
+.nav{padding:14px 10px;flex:1;overflow-y:auto}
+.nav-section{margin-bottom:22px}
+.nav-label{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.4px;
+  text-transform:uppercase;padding:0 10px;margin-bottom:7px;display:block}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:var(--r);
+  color:var(--text2);font-size:13.5px;font-weight:500;cursor:pointer;background:none;
+  width:100%;text-align:left;transition:all .15s;margin-bottom:2px;position:relative}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:rgba(88,101,242,.15);color:var(--accent3)}
+.nav-btn.active::before{content:'';position:absolute;left:-10px;top:50%;transform:translateY(-50%);
+  width:3px;height:18px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  padding:2px 6px;border-radius:10px;min-width:18px;text-align:center}
+.sb-footer{padding:14px 14px;border-top:1px solid var(--border)}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.sb-avatar{width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--pink));
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.sb-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-lvl{font-size:11px;color:var(--text3)}
+.xp-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px}
+.xp-track{height:4px;background:var(--bg4);border-radius:4px;overflow:hidden}
+.xp-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* ───── Mobile ───── */
+.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:30;
+  width:38px;height:38px;border-radius:10px;background:var(--bg2);
+  border:1px solid var(--border2);align-items:center;justify-content:center;font-size:18px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:15;backdrop-filter:blur(4px)}
+
+/* ───── Buttons ───── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--r);
+  font-size:13.5px;font-weight:600;transition:all .15s;cursor:pointer;border:none;font-family:inherit;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(88,101,242,.45)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border2)}
+.btn-secondary:hover:not(:disabled){background:var(--bg4)}
+.btn-ghost{background:transparent;color:var(--text2)}
+.btn-ghost:hover:not(:disabled){color:var(--text);background:var(--bg3)}
+.btn-danger{background:rgba(240,81,106,.12);color:var(--red);border:1px solid rgba(240,81,106,.25)}
+.btn-success{background:rgba(34,211,165,.12);color:var(--green);border:1px solid rgba(34,211,165,.25)}
+.btn-outline{background:transparent;color:var(--accent2);border:1px solid rgba(88,101,242,.35)}
+.btn-outline:hover:not(:disabled){background:rgba(88,101,242,.1)}
+.btn-lg{padding:13px 28px;font-size:15px;border-radius:14px}
+.btn-sm{padding:6px 13px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-full{width:100%;justify-content:center}
+.btn-icon{padding:8px;width:34px;height:34px;justify-content:center}
+
+/* ───── Cards ───── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:24px}
+.card-sm{padding:14px 18px;border-radius:var(--r2)}
+.card-hover{transition:border-color .15s,box-shadow .15s}
+.card-hover:hover{border-color:var(--border2);box-shadow:var(--glow)}
+
+/* ───── Form ───── */
+.fgrp{margin-bottom:18px}
+.flabel{font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.finput,.ftextarea,.fselect{
+  width:100%;background:var(--bg3);border:1.5px solid var(--border);
+  border-radius:var(--r);padding:10px 14px;color:var(--text);font-size:14px;
+  transition:border-color .15s,box-shadow .15s}
+.finput:focus,.ftextarea:focus,.fselect:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(88,101,242,.12)}
+.ftextarea{resize:vertical;min-height:110px;line-height:1.65}
+.fselect{cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892aa' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.finput::placeholder,.ftextarea::placeholder{color:var(--text3)}
+
+/* ───── Badges ───── */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600}
+.b-purple{background:rgba(88,101,242,.18);color:var(--accent3)}
+.b-green{background:rgba(34,211,165,.15);color:var(--green)}
+.b-red{background:rgba(240,81,106,.15);color:var(--red)}
+.b-amber{background:rgba(245,166,35,.15);color:var(--amber)}
+.b-teal{background:rgba(6,182,212,.15);color:var(--teal)}
+.b-pink{background:rgba(232,121,249,.15);color:var(--pink)}
+.b-orange{background:rgba(251,146,60,.15);color:var(--orange)}
+
+/* ───── Stats ───── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px;
+  position:relative;overflow:hidden;transition:border-color .15s}
+.stat-card::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;
+  border-radius:50%;opacity:.08;background:currentColor}
+.stat-card:hover{border-color:var(--border2)}
+.stat-icon{font-size:21px;margin-bottom:11px}
+.stat-val{font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;line-height:1}
+.stat-lbl{font-size:12px;color:var(--text2);margin-top:4px;font-weight:500}
+.stat-trend{font-size:11.5px;margin-top:5px;font-weight:500}
+
+/* ───── Upload zone ───── */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r2);padding:42px 28px;text-align:center;
+  cursor:pointer;transition:all .22s}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(88,101,242,.05);border-style:solid}
+.upload-icon{font-size:40px;margin-bottom:14px}
+.upload-title{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:600;margin-bottom:7px}
+.upload-sub{color:var(--text2);font-size:13.5px;line-height:1.5}
+.type-chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.type-chip{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;
+  padding:3px 10px;font-size:11.5px;color:var(--text2);font-weight:500}
+
+/* ───── Difficulty selector ───── */
+.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.diff-btn{padding:13px 10px;border-radius:var(--r);border:1.5px solid var(--border);
+  background:var(--bg3);cursor:pointer;text-align:center;transition:all .15s;font-family:inherit}
+.diff-btn:hover{border-color:var(--border3)}
+.diff-btn.sel.easy{border-color:var(--green);background:rgba(34,211,165,.08)}
+.diff-btn.sel.medium{border-color:var(--amber);background:rgba(245,166,35,.08)}
+.diff-btn.sel.hard{border-color:var(--red);background:rgba(240,81,106,.08)}
+.diff-emoji{font-size:22px}
+.diff-name{font-family:'Clash Display',sans-serif;font-size:13px;font-weight:600;margin-top:6px;color:var(--text)}
+.diff-desc{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* ───── Type selector ───── */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.type-btn{padding:10px 7px;border-radius:var(--r);border:1.5px solid var(--border);
+  background:var(--bg3);cursor:pointer;text-align:center;transition:all .15s;
+  font-family:inherit;font-size:12.5px;color:var(--text2);font-weight:500}
+.type-btn:hover{border-color:var(--border2);color:var(--text)}
+.type-btn.sel{border-color:var(--accent);background:rgba(88,101,242,.1);color:var(--accent3)}
+
+/* ───── Subject tags ───── */
+.subject-detected{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;
+  border-radius:20px;font-size:12px;font-weight:600;margin-top:10px}
+.subject-detected.accounting{background:rgba(245,166,35,.15);color:var(--amber);border:1px solid rgba(245,166,35,.25)}
+.subject-detected.law{background:rgba(88,101,242,.15);color:var(--accent3);border:1px solid rgba(88,101,242,.25)}
+.subject-detected.math{background:rgba(6,182,212,.15);color:var(--teal);border:1px solid rgba(6,182,212,.25)}
+.subject-detected.science{background:rgba(34,211,165,.15);color:var(--green);border:1px solid rgba(34,211,165,.25)}
+.subject-detected.medicine{background:rgba(240,81,106,.15);color:var(--red);border:1px solid rgba(240,81,106,.25)}
+.subject-detected.general{background:var(--bg4);color:var(--text2);border:1px solid var(--border2)}
+
+/* ───── Quiz UI ───── */
+.q-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:30px}
+.q-num{font-size:11px;color:var(--text3);font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.q-type-pill{padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;
+  background:rgba(88,101,242,.15);color:var(--accent3);letter-spacing:.8px}
+.q-text{font-family:'Clash Display',sans-serif;font-size:21px;font-weight:600;line-height:1.45;margin-bottom:26px}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt-btn{background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--r);
+  padding:14px 17px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:500;
+  color:var(--text);text-align:left;transition:all .15s;display:flex;align-items:center;gap:12px}
+.opt-btn:hover:not(.disabled){border-color:var(--accent);background:rgba(88,101,242,.07);transform:translateX(2px)}
+.opt-btn.correct{border-color:var(--green)!important;background:rgba(34,211,165,.1)!important;color:var(--green)!important}
+.opt-btn.wrong{border-color:var(--red)!important;background:rgba(240,81,106,.1)!important;color:var(--red)!important}
+.opt-btn.disabled{cursor:default;transform:none!important}
+.opt-letter{width:28px;height:28px;border-radius:8px;background:var(--bg4);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.opt-btn.correct .opt-letter{background:rgba(34,211,165,.2);color:var(--green)}
+.opt-btn.wrong .opt-letter{background:rgba(240,81,106,.2);color:var(--red)}
+
+/* ───── Progress bar ───── */
+.prog-wrap{margin-bottom:26px}
+.prog-info{display:flex;justify-content:space-between;margin-bottom:9px;font-size:12.5px;color:var(--text2);font-weight:500}
+.prog-track{height:7px;background:var(--bg3);border-radius:7px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:7px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+
+/* ───── Feedback ───── */
+.feedback{margin-top:20px;border-radius:var(--r);padding:15px 18px;border-left:3px solid;animation:feedbackIn .25s ease}
+@keyframes feedbackIn{from{opacity:0;transform:translateY(6px)}}
+.fb-ok{background:rgba(34,211,165,.08);border-color:var(--green)}
+.fb-wrong{background:rgba(240,81,106,.08);border-color:var(--red)}
+.fb-title{font-weight:700;font-size:15px;margin-bottom:4px}
+.fb-body{font-size:13px;color:var(--text2);line-height:1.6;margin-top:5px}
+
+/* ───── Results ───── */
+.result-center{text-align:center;padding:48px 0 28px}
+.score-ring{width:140px;height:140px;border-radius:50%;margin:0 auto 22px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Clash Display',sans-serif;font-size:34px;font-weight:700;position:relative}
+.score-ring::before{content:'';position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(var(--accent) 0% var(--p,0%),var(--bg3) 0%)}
+.score-ring::after{content:'';position:absolute;inset:11px;border-radius:50%;background:var(--bg2)}
+.score-ring span{position:relative;z-index:1}
+.result-title{font-family:'Clash Display',sans-serif;font-size:26px;font-weight:700;margin-bottom:8px}
+.result-sub{color:var(--text2);margin-bottom:30px;font-size:15px}
+.result-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:420px;margin:0 auto 32px}
+.rm{background:var(--bg3);border-radius:var(--r);padding:16px;text-align:center}
+.rm-val{font-family:'Clash Display',sans-serif;font-size:24px;font-weight:700}
+.rm-lbl{font-size:12px;color:var(--text2);margin-top:3px;font-weight:500}
+
+/* ───── Flashcards ───── */
+.fc-wrap{perspective:1100px;max-width:500px;margin:0 auto}
+.fc{width:100%;aspect-ratio:1.65;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1);cursor:pointer}
+.fc.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+.fc-front{background:var(--bg2);border:1px solid var(--border)}
+.fc-back{background:linear-gradient(135deg,rgba(88,101,242,.2),rgba(6,182,212,.12));
+  border:1px solid rgba(88,101,242,.3);transform:rotateY(180deg)}
+.fc-side-label{font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:16px}
+.fc-content{font-family:'Clash Display',sans-serif;font-size:19px;font-weight:600;line-height:1.45}
+.fc-hint{font-size:12px;color:var(--text3);margin-top:18px}
+.fc-nav{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:22px}
+.fc-counter{font-size:14px;color:var(--text2);font-weight:600}
+
+/* ───── Chat ───── */
+.chat-msgs{max-height:380px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:11px}
+.chat-row{display:flex;gap:10px;animation:msgIn .22s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}}
+.chat-row.user{flex-direction:row-reverse}
+.chat-av{width:30px;height:30px;border-radius:50%;background:var(--bg4);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+.chat-av.ai{background:linear-gradient(135deg,var(--accent),var(--teal))}
+.chat-bubble{max-width:72%;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.55}
+.chat-bubble.ai{background:var(--bg3);border-radius:4px 14px 14px 14px}
+.chat-bubble.user{background:var(--accent);color:#fff;border-radius:14px 4px 14px 14px}
+.chat-typing{display:flex;gap:5px;padding:12px 16px}
+.chat-typing span{width:8px;height:8px;border-radius:50%;background:var(--text3);animation:typingDot 1.2s infinite}
+.chat-typing span:nth-child(2){animation-delay:.2s}
+.chat-typing span:nth-child(3){animation-delay:.4s}
+@keyframes typingDot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
+.chat-input-row{display:flex;gap:9px;padding:12px 16px;border-top:1px solid var(--border)}
+
+/* ───── Bar chart ───── */
+.bar-chart{display:flex;align-items:flex-end;gap:7px;height:80px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-fill{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent),var(--teal));opacity:.8;min-height:5px;transition:height .5s}
+.bar-day{font-size:10px;color:var(--text3);font-weight:500}
+
+/* ───── Timer ───── */
+.timer-badge{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;padding:7px 15px;
+  background:var(--bg3);border-radius:10px;border:1px solid var(--border2);display:flex;align-items:center;gap:7px}
+.timer-badge.warn{border-color:var(--red);color:var(--red);animation:timerPulse .5s infinite alternate}
+@keyframes timerPulse{to{background:rgba(240,81,106,.1)}}
+
+/* ───── Spinner ───── */
+.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .7s linear infinite;margin:0 auto}
+.spin-sm{width:16px;height:16px;border-width:2px;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ───── Toast ───── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--r);padding:12px 18px;font-size:13.5px;z-index:999;font-weight:500;
+  box-shadow:var(--shadow);display:none;animation:toastIn .3s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{display:block}
+@keyframes toastIn{from{transform:translateY(20px) scale(.95);opacity:0}}
+
+/* ───── Gen overlay ───── */
+.gen-overlay{position:fixed;inset:0;background:rgba(8,10,15,.93);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;z-index:90;padding:20px}
+.gen-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r3);
+  padding:40px 32px;max-width:480px;width:100%;text-align:center;box-shadow:0 0 60px rgba(88,101,242,.15)}
+.gen-spinner{width:60px;height:60px;border:4px solid var(--bg4);border-top-color:var(--accent);
+  border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 22px}
+.gen-title{font-family:'Clash Display',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px}
+.gen-eta{font-size:13px;color:var(--text2);margin-bottom:5px}
+.gen-progress{height:5px;background:var(--bg4);border-radius:5px;overflow:hidden;margin:16px 0}
+.gen-progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:5px;width:0;transition:width .3s}
+.gen-fact{font-size:13px;color:var(--text2);padding:13px 15px;background:var(--bg3);border-radius:var(--r);
+  border-left:3px solid var(--accent);text-align:left;line-height:1.55;animation:fadein .5s}
+.gen-stages{display:flex;flex-direction:column;gap:7px;margin:14px 0;text-align:left}
+.gen-stage-item{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--text3);padding:5px 0}
+.gen-stage-item.active{color:var(--text);font-weight:600}
+.gen-stage-item.done{color:var(--green)}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}}
+
+/* ───── Misc utils ───── */
+.divider{height:1px;background:var(--border);margin:20px 0}
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.jbetween{justify-content:space-between}
+.gap8{gap:8px}
+.gap12{gap:12px}
+.gap16{gap:16px}
+.mt12{margin-top:12px}
+.mt16{margin-top:16px}
+.mt20{margin-top:20px}
+.mt24{margin-top:24px}
+.mb12{margin-bottom:12px}
+.mb14{margin-bottom:14px}
+.mb20{margin-bottom:20px}
+.text-sm{font-size:13px}
+.text-xs{font-size:11.5px}
+.text-muted{color:var(--text2)}
+.text-center{text-align:center}
+.sec-title{font-family:'Clash Display',sans-serif;font-size:16px;font-weight:600}
+.page-header{margin-bottom:30px}
+.page-title{font-family:'Clash Display',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.3px}
+.page-sub{color:var(--text2);margin-top:5px;font-size:15px}
+.file-chip{display:inline-flex;align-items:center;gap:9px;background:var(--bg3);
+  border:1px solid var(--border2);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:500}
+.file-rm{background:none;border:none;color:var(--text3);cursor:pointer;font-size:15px;padding:0;line-height:1;transition:color .15s}
+.file-rm:hover{color:var(--red)}
+.content-preview{background:var(--bg3);border-radius:var(--r);padding:14px;font-size:13px;
+  line-height:1.7;color:var(--text2);max-height:180px;overflow-y:auto;border:1px solid var(--border);word-break:break-word;
+  font-family:'JetBrains Mono',monospace}
+.quiz-item{display:flex;align-items:center;gap:14px;padding:14px 17px;background:var(--bg3);
+  border-radius:var(--r2);cursor:pointer;transition:all .15s;border:1px solid transparent;margin-bottom:10px}
+.quiz-item:hover{border-color:var(--border2);transform:translateX(2px)}
+.quiz-thumb{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--teal));
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ───── Preview editor ───── */
+.preview-q{background:var(--bg3);border-radius:var(--r);padding:14px 16px;margin-bottom:9px;
+  border:1px solid var(--border);transition:border-color .15s}
+.preview-q:hover{border-color:var(--border2)}
+.preview-q-num{font-size:11px;color:var(--text3);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.preview-q-text{font-size:14px;font-weight:600;margin-bottom:8px;line-height:1.45}
+.preview-q-ans{font-size:12.5px;color:var(--green);font-weight:500}
+
+/* ───── Auth modal ───── */
+.auth-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.auth-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r3);
+  padding:36px;max-width:420px;width:100%;box-shadow:0 24px 64px rgba(0,0,0,.7)}
+.auth-tabs{display:flex;gap:6px;margin-bottom:24px;background:var(--bg);padding:4px;border-radius:10px}
+.auth-tab{flex:1;padding:9px;border-radius:7px;background:none;color:var(--text2);font-size:13px;font-weight:600;transition:all .15s}
+.auth-tab.active{background:var(--accent);color:#fff}
+.auth-input{width:100%;padding:11px 15px;background:var(--bg3);border:1.5px solid var(--border2);
+  border-radius:10px;color:var(--text);font-size:14px;margin-bottom:11px;transition:border-color .15s}
+.auth-input:focus{border-color:var(--accent)}
+.auth-err{background:rgba(240,81,106,.12);color:var(--red);padding:10px 13px;border-radius:8px;
+  font-size:13px;margin-bottom:11px;border:1px solid rgba(240,81,106,.25)}
+.auth-skip{text-align:center;margin-top:15px;font-size:12px;color:var(--text3)}
+.auth-skip button{background:none;color:var(--accent2);font-size:12px;text-decoration:underline;cursor:pointer}
+
+/* ───── Library search/filter ───── */
+.lib-toolbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.lib-search{flex:1;min-width:200px;position:relative}
+.lib-search input{padding-left:38px}
+.lib-search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px}
+
+/* ───── Confetti effect ───── */
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;
+  animation:confettiFall 2.5s ease-in forwards;pointer-events:none;z-index:999}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* ───── Accounting solver UI ───── */
+.solver-output{background:var(--bg3);border-radius:var(--r2);padding:18px;border-left:4px solid var(--amber);
+  font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.ledger-entry{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:13px}
+
+/* ───── Responsive ───── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-256px)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0!important;padding:20px;padding-top:64px;max-width:100vw}
+  .hamburger{display:flex}
+  .overlay.show{display:block}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  .result-metrics{grid-template-columns:repeat(3,1fr)}
+  .page-title{font-size:24px}
+}
+@media(max-width:520px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .diff-grid{grid-template-columns:repeat(3,1fr)}
+  .type-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ───── Editable question ───── */
+.q-editable{border:1.5px dashed var(--border2);border-radius:var(--r);padding:9px;
+  background:transparent;transition:border-color .15s;cursor:text}
+.q-editable:focus{border-color:var(--accent);outline:none}
+.q-editable-hint{font-size:11px;color:var(--text3);margin-top:5px}
+
+/* ───── Light mode toggle ───── */
+.theme-toggle{padding:7px 12px;border-radius:9px;background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text2);font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;transition:all .15s}
+.theme-toggle:hover{background:var(--bg4)}
+
+/* ─── Tabbed content ─── */
+.tab-bar{display:flex;gap:4px;padding:4px;background:var(--bg3);border-radius:11px;margin-bottom:20px}
+.tab-btn{flex:1;padding:8px;border-radius:8px;background:none;font-size:13px;font-weight:600;
+  color:var(--text2);cursor:pointer;transition:all .15s;text-align:center}
+.tab-btn.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* scrollable quiz list */
+.quiz-scroll{max-height:360px;overflow-y:auto;padding-right:4px}
+</style>
+</head>
+<body>
+<div id="app">
+  <button class="hamburger" id="hamburger" onclick="toggleSidebar()">☰</button>
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">QuizCraft<span class="logo-badge">AI</span></div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-section">
+        <span class="nav-label">Study</span>
+        <button class="nav-btn active" id="nb-home" onclick="go('home')"><span class="nav-icon">🏠</span>Dashboard</button>
+        <button class="nav-btn" id="nb-generate" onclick="go('generate')"><span class="nav-icon">✨</span>AI Generate</button>
+        <button class="nav-btn" id="nb-flashcards" onclick="go('flashcards')"><span class="nav-icon">🃏</span>Flashcards</button>
+        <button class="nav-btn" id="nb-assistant" onclick="go('assistant')"><span class="nav-icon">🤖</span>AI Assistant</button>
+      </div>
+      <div class="nav-section">
+        <span class="nav-label">My Content</span>
+        <button class="nav-btn" id="nb-library" onclick="go('library')"><span class="nav-icon">📚</span>Library<span class="nav-badge" id="lib-count" style="display:none"></span></button>
+        <button class="nav-btn" id="nb-create" onclick="go('create')"><span class="nav-icon">✏️</span>Custom Quiz</button>
+        <button class="nav-btn" id="nb-mistakes" onclick="go('mistakes')"><span class="nav-icon">🎯</span>Mistake Review<span class="nav-badge" id="mk-count" style="display:none"></span></button>
+      </div>
+      <div class="nav-section">
+        <span class="nav-label">Insights</span>
+        <button class="nav-btn" id="nb-progress" onclick="go('progress')"><span class="nav-icon">📊</span>Analytics</button>
+      </div>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sb-avatar">🎓</div>
+        <div>
+          <div class="sb-name" id="sb-name">Guest</div>
+          <div class="sb-lvl" id="sb-lvl">Level 1 Novice</div>
+        </div>
+      </div>
+      <div class="xp-row">
+        <span>XP</span><span id="xp-txt">0/100</span>
+      </div>
+      <div class="xp-track"><div class="xp-bar" id="xp-bar" style="width:0%"></div></div>
+      <div style="margin-top:10px;display:flex;gap:7px">
+        <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">🌙 Dark</button>
+        <button class="btn btn-ghost btn-sm" id="auth-btn" onclick="authBtnClick()" style="flex:1">🔐 Sign in</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main"></main>
+
+  <!-- Mounts -->
+  <div id="gen-mount"></div>
+  <div id="auth-mount"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  ANTHROPIC API CLIENT
+// ═══════════════════════════════════════════════════
+async function callClaude({ system, prompt, max_tokens = 2000, stream = false }) {
+  const messages = [{ role: 'user', content: prompt }];
+  const body = {
+    model: 'claude-sonnet-4-20250514',
+    max_tokens,
+    messages
+  };
+  if (system) body.system = system;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const t = await res.text().catch(() => '');
+    let msg = 'API ' + res.status;
+    try { msg = JSON.parse(t).error?.message || msg; } catch {}
+    throw new Error(msg);
+  }
+  const data = await res.json();
+  const text = data.content?.map(b => b.text || '').join('') || '';
+  return text;
+}
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+const S = {
+  page: 'home',
+  theme: 'dark',
+  // User
+  xp: 0, streak: 0,
+  totalAnswered: 0, totalCorrect: 0,
+  weeklyData: [40,65,50,80,70,90,45],
+  // Quiz state
+  quizzes: [], currentQuiz: null,
+  qIdx: 0, answers: [],
+  xpAwardedForSession: false,
+  instantFeedback: true,
+  timerEnabled: false, timerSec: 30,
+  _currentTimerSec: 30, _timerInterval: null,
+  // Generation
+  uploadedText: '', uploadedFileName: '', extracting: false,
+  generatedQs: null, lastSubject: 'general',
+  genCfg: { difficulty: 'medium', numQ: 10, type: 'mixed' },
+  detectedSubject: null,
+  // Flashcards
+  fcIdx: 0, fcFlipped: false, _fcCards: [],
+  // Chat
+  chatHistory: [], chatTyping: false,
+  // Mistakes
+  mistakes: [],
+  // Analytics
+  performanceHistory: [],
+  // Fun facts
+  shownFacts: [],
+  // Custom quiz builder
+  customQs: [],
+  // Library filter
+  libFilter: 'all', libSearch: '',
+  // Auth
+  user: null, authMode: 'login', authError: '',
+};
+
+// Demo quizzes
+S.quizzes = [
+  {
+    id: 1, title: 'Science Fundamentals', emoji: '🔬', difficulty: 'easy', type: 'mixed', date: 'Demo', score: 85,
+    subject: 'science',
+    _questions: [
+      {type:'mcq',question:'What is the powerhouse of the cell?',options:['Nucleus','Mitochondria','Ribosome','Golgi Apparatus'],answer:'Mitochondria',explanation:'Mitochondria produce ATP through cellular respiration, supplying energy for cellular processes.'},
+      {type:'truefalse',question:'Sound travels faster than light.',options:['True','False'],answer:'False',explanation:'Light travels at ~300,000 km/s; sound at ~343 m/s.'},
+      {type:'mcq',question:'What force keeps planets in orbit?',options:['Magnetism','Friction','Gravity','Nuclear Force'],answer:'Gravity',explanation:'Gravity is the attractive force between masses.'},
+    ]
+  },
+  {
+    id: 2, title: 'World History', emoji: '🌍', difficulty: 'medium', type: 'mixed', date: 'Demo', score: 73,
+    subject: 'general',
+    _questions: [
+      {type:'mcq',question:'In which year did World War II end?',options:['1943','1944','1945','1946'],answer:'1945',explanation:'WWII ended in 1945.'},
+      {type:'truefalse',question:'The French Revolution began in 1789.',options:['True','False'],answer:'True',explanation:'The storming of the Bastille on July 14, 1789 marks the start.'},
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════════
+//  THEME
+// ═══════════════════════════════════════════════════
+function toggleTheme() {
+  S.theme = S.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', S.theme === 'light' ? 'light' : '');
+  document.getElementById('theme-btn').textContent = S.theme === 'dark' ? '🌙 Dark' : '☀️ Light';
+}
+
+// ═══════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════
+function go(page) {
+  if (page !== 'quiz') stopTimer();
+  S.page = page;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const nb = document.getElementById('nb-' + page);
+  if (nb) nb.classList.add('active');
+  closeSidebar();
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  const fn = {
+    home: pgHome, generate: pgGenerate, create: pgCreate,
+    library: pgLibrary, flashcards: pgFlashcards, mistakes: pgMistakes,
+    assistant: pgAssistant, progress: pgProgress,
+    quiz: pgQuiz, results: pgResults
+  }[S.page] || pgHome;
+  document.getElementById('main').innerHTML = fn();
+  afterRender();
+}
+
+function afterRender() {
+  updateXPBar();
+  updateNavBadges();
+  if (S.page === 'quiz' && S.timerEnabled && S.answers[S.qIdx] === undefined) startTimer();
+  if (S.page === 'assistant') scrollChat();
+}
+
+function updateNavBadges() {
+  const mk = document.getElementById('mk-count');
+  const lk = document.getElementById('lib-count');
+  if (mk) { mk.textContent = S.mistakes.length; mk.style.display = S.mistakes.length ? '' : 'none'; }
+  if (lk) { lk.textContent = S.quizzes.length; lk.style.display = S.quizzes.length > 0 ? '' : 'none'; }
+}
+
+// ═══════════════════════════════════════════════════
+//  XP / GAMIFICATION
+// ═══════════════════════════════════════════════════
+function addXP(amount) { S.xp += amount; updateXPBar(); }
+function updateXPBar() {
+  const levels = [0,100,250,450,700,1000,1400,1900,2500];
+  let lvl = 0;
+  for (let i = 0; i < levels.length - 1; i++) if (S.xp >= levels[i]) lvl = i + 1;
+  const cur = levels[lvl - 1] || 0;
+  const next = levels[lvl] || cur + 500;
+  const pct = Math.min(100, Math.round(((S.xp - cur) / (next - cur)) * 100));
+  const names = ['','Novice','Learner','Scholar','Expert','Master','Champion','Genius','Legend','Prodigy'];
+  const el = document.getElementById('xp-bar');
+  const elTxt = document.getElementById('xp-txt');
+  const elLvl = document.getElementById('sb-lvl');
+  if (el) el.style.width = pct + '%';
+  if (elTxt) elTxt.textContent = `${S.xp - cur} / ${next - cur} XP`;
+  if (elLvl) elLvl.textContent = `Lv.${lvl} ${names[lvl] || 'Scholar'}`;
+}
+
+// ═══════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════
+let _toastT;
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.borderLeftColor = type === 'error' ? 'var(--red)' : type === 'success' ? 'var(--green)' : 'var(--border2)';
+  el.style.borderLeftWidth = '3px';
+  el.classList.add('show');
+  clearTimeout(_toastT);
+  _toastT = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════════
+//  MOBILE SIDEBAR
+// ═══════════════════════════════════════════════════
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════
+//  HELPER
+// ═══════════════════════════════════════════════════
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ═══════════════════════════════════════════════════
+//  FILE HANDLING
+// ═══════════════════════════════════════════════════
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f) processFile(f);
+}
+
+function handleFile(e) {
+  const f = e.target.files[0];
+  if (f) processFile(f);
+}
+
+async function processFile(file) {
+  if (file.size > 20 * 1024 * 1024) { toast('❌ File too large (max 20MB)', 'error'); return; }
+  S.uploadedFileName = file.name;
+  S.extracting = true;
+  render();
+  try {
+    if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
+      S.uploadedText = await extractPDF(file);
+    } else if (file.name.endsWith('.docx')) {
+      S.uploadedText = await extractDocx(file);
+    } else if (file.type.startsWith('image/')) {
+      S.uploadedText = await extractImageText(file);
+    } else {
+      S.uploadedText = await file.text();
+    }
+    S.detectedSubject = detectSubject(S.uploadedText);
+    toast(`✅ Extracted ${S.uploadedText.length.toLocaleString()} characters — detected: ${S.detectedSubject}`, 'success');
+  } catch (err) {
+    console.error(err);
+    S.uploadedText = '';
+    toast('❌ Could not read file: ' + err.message, 'error');
+  }
+  S.extracting = false;
+  render();
+}
+
+async function extractPDF(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = async e => {
+      try {
+        const text = await parsePDFBuffer(e.target.result);
+        res(text);
+      } catch { res('PDF loaded — text extraction limited in browser. Please paste text manually for best results.'); }
+    };
+    reader.onerror = rej;
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function parsePDFBuffer(buf) {
+  // Simple PDF text extraction (no external lib)
+  const bytes = new Uint8Array(buf);
+  const str = new TextDecoder('latin1').decode(bytes);
+  const texts = [];
+  const bt = /BT([\s\S]*?)ET/g;
+  let m;
+  while ((m = bt.exec(str)) !== null) {
+    const tj = /\(([^)]*)\)\s*T[jJ]/g;
+    let t2;
+    while ((t2 = tj.exec(m[1])) !== null) {
+      const decoded = t2[1].replace(/\\n/g,'\n').replace(/\\t/g,'\t').replace(/\\\(/g,'(').replace(/\\\)/g,')');
+      texts.push(decoded);
+    }
+  }
+  return texts.join(' ').replace(/\s+/g,' ').trim() || 'Could not extract text from PDF automatically. Please paste text below.';
+}
+
+async function extractDocx(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = async e => {
+      try {
+        const arr = new Uint8Array(e.target.result);
+        // Find word/document.xml in ZIP
+        const str = new TextDecoder('utf-8').decode(arr);
+        const xmlMatch = str.match(/<w:t[^>]*>([^<]*)<\/w:t>/g);
+        if (xmlMatch) {
+          const text = xmlMatch.map(t => t.replace(/<[^>]+>/g, '')).join(' ');
+          res(text.replace(/\s+/g, ' ').trim());
+        } else {
+          res('DOCX loaded — please paste text manually for best AI results.');
+        }
+      } catch { res('DOCX loaded — please paste text manually.'); }
+    };
+    reader.onerror = rej;
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function extractImageText(file) {
+  return new Promise((res) => {
+    // Return a helpful message (real OCR needs a server-side library)
+    res(`[Image uploaded: ${file.name}] — The AI will analyze text content from the image description. For best results, please also paste any text from the image below.`);
+  });
+}
+
+function clearFile() {
+  S.uploadedFileName = '';
+  S.uploadedText = '';
+  S.detectedSubject = null;
+  S.generatedQs = null;
+  render();
+}
+
+// ═══════════════════════════════════════════════════
+//  SUBJECT DETECTION
+// ═══════════════════════════════════════════════════
+function detectSubject(text) {
+  if (!text) return 'general';
+  const t = text.toLowerCase();
+  const scores = {
+    accounting: ['debit','credit','journal entry','ledger','balance sheet','income statement','trial balance','depreciation','ifrs','pfrs','audit','financial statement','accounts receivable','accounts payable','amortization','inventory','cost of goods','retained earnings','equity','liability'],
+    taxation: ['tax','nirc','vat','withholding','bir','income tax','excise','train law','tax rate','taxable','deductible','exemption','tax return','assessment'],
+    law: ['pursuant','whereas','herein','plaintiff','defendant','article','section','rule','court','jurisprudence','obligation','contract','statute','civil code','penal code','constitution','rights','felony','crime','obligation','liability'],
+    math: ['equation','theorem','proof','derivative','integral','matrix','vector','polynomial','calculus','algebra','geometry','trigonometry','probability','statistics','function','variable','solve','coefficient'],
+    medicine: ['patient','diagnosis','treatment','symptom','disease','clinical','anatomy','physiology','pathology','pharmacology','surgery','medication','dosage','hospital','prognosis'],
+    engineering: ['stress','strain','force','circuit','voltage','current','resistance','torque','pressure','thermodynamics','mechanics','design','structure','load','moment'],
+    science: ['atom','molecule','cell','organism','evolution','gravity','energy','photosynthesis','dna','rna','protein','reaction','element','compound','hypothesis','experiment'],
+    history: ['war','empire','revolution','civilization','century','historical','king','queen','treaty','colony','independence','ancient','medieval','dynasty'],
+    economics: ['supply','demand','market','inflation','gdp','trade','fiscal','monetary','price','elasticity','equilibrium','recession','macroeconomics','microeconomics'],
+  };
+  let best = 'general', bestScore = 0;
+  for (const [subj, kws] of Object.entries(scores)) {
+    const score = kws.filter(kw => t.includes(kw)).length;
+    if (score > bestScore) { bestScore = score; best = subj; }
+  }
+  return bestScore >= 2 ? best : 'general';
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGES
+// ═══════════════════════════════════════════════════
+
+// ── HOME ──────────────────────────────────────────
+function pgHome() {
+  const acc = S.totalAnswered > 0 ? Math.round(S.totalCorrect / S.totalAnswered * 100) : null;
+  const days = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+  const bars = S.weeklyData.map((v, i) =>
+    `<div class="bar-col"><div class="bar-fill" style="height:${v}%"></div><div class="bar-day">${days[i]}</div></div>`
+  ).join('');
+
+  const recentQuizzes = S.quizzes.slice(0, 5).map(q => `
+    <div class="quiz-item" onclick="startQuiz(${q.id})">
+      <div class="quiz-thumb">${q.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(q.title)}</div>
+        <div class="text-sm text-muted">${(q._questions||[]).length} questions · ${q.difficulty} · ${q.date}</div>
+      </div>
+      <div style="font-family:'Clash Display',sans-serif;font-size:16px;font-weight:700;color:${(q.score||0)>=80?'var(--green)':(q.score||0)>=60?'var(--amber)':'var(--text3)'}">${q.score?q.score+'%':'—'}</div>
+    </div>`).join('');
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+
+  return `
+  <div class="page-header">
+    <div class="flex jbetween items-center" style="flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="page-title">${greeting}! 👋</div>
+        <div class="page-sub">What are you studying today?</div>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="go('generate')">✨ AI Generate Quiz</button>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card" style="color:var(--accent)">
+      <div class="stat-icon">🎯</div>
+      <div class="stat-val">${acc !== null ? acc+'%' : '—'}</div>
+      <div class="stat-lbl">Overall Accuracy</div>
+      <div class="stat-trend" style="color:var(--green)">↑ Keep it up!</div>
+    </div>
+    <div class="stat-card" style="color:var(--teal)">
+      <div class="stat-icon">📝</div>
+      <div class="stat-val">${S.totalAnswered}</div>
+      <div class="stat-lbl">Questions Answered</div>
+      <div class="stat-trend" style="color:var(--text2)">All-time total</div>
+    </div>
+    <div class="stat-card" style="color:var(--amber)">
+      <div class="stat-icon">🔥</div>
+      <div class="stat-val">${S.streak}</div>
+      <div class="stat-lbl">Day Streak</div>
+      <div class="stat-trend" style="color:var(--amber)">⚡ Stay consistent!</div>
+    </div>
+    <div class="stat-card" style="color:var(--pink)">
+      <div class="stat-icon">📚</div>
+      <div class="stat-val">${S.quizzes.length}</div>
+      <div class="stat-lbl">Saved Quizzes</div>
+      <div class="stat-trend" style="color:var(--text2)">${S.mistakes.length} to review</div>
+    </div>
+  </div>
+
+  <div class="grid-2 mb20">
+    <div class="card">
+      <div class="flex jbetween items-center mb14">
+        <div class="sec-title">Weekly Activity</div>
+        <span class="badge b-purple">This week</span>
+      </div>
+      <div class="bar-chart">${bars}</div>
+    </div>
+    <div class="card">
+      <div class="sec-title mb14">Quick Actions</div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <button class="btn btn-secondary btn-full" onclick="go('generate')">✨ Generate Quiz from Material</button>
+        <button class="btn btn-secondary btn-full" onclick="go('flashcards')">🃏 Practice Flashcards</button>
+        <button class="btn btn-secondary btn-full" onclick="go('mistakes')">🎯 Review ${S.mistakes.length} Mistake${S.mistakes.length!==1?'s':''}</button>
+        <button class="btn btn-secondary btn-full" onclick="go('assistant')">🤖 Ask AI Assistant</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex jbetween items-center mb14">
+    <div class="sec-title">Recent Quizzes</div>
+    <button class="btn btn-ghost btn-sm" onclick="go('library')">View all →</button>
+  </div>
+  ${recentQuizzes || '<div class="card text-center text-muted" style="padding:36px"><div style="font-size:40px;margin-bottom:12px">🚀</div><div style="font-weight:600;margin-bottom:8px">No quizzes yet</div><button class="btn btn-primary" onclick="go(\'generate\')">Generate your first quiz</button></div>'}`;
+}
+
+// ── GENERATE ──────────────────────────────────────
+function pgGenerate() {
+  if (S.generatedQs) return pgGeneratePreview();
+  const c = S.genCfg;
+  const subjEmoji = {accounting:'💼',law:'⚖️',math:'📐',science:'🔬',medicine:'🩺',engineering:'⚙️',history:'🏛️',economics:'📈',taxation:'🧾',general:'📖'};
+  const subjectTag = S.detectedSubject && S.detectedSubject !== 'general'
+    ? `<div class="subject-detected ${S.detectedSubject}">
+        ${subjEmoji[S.detectedSubject]||'📖'} Detected: <strong>${S.detectedSubject.charAt(0).toUpperCase()+S.detectedSubject.slice(1)}</strong>
+        — specialized AI mode activated
+       </div>` : '';
+
+  return `
+  <div class="page-header">
+    <div class="page-title">✨ AI Quiz Generator</div>
+    <div class="page-sub">Upload or paste your study material and let AI create the perfect quiz</div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="card mb20">
+        <div class="sec-title mb14">📁 Upload Study Material</div>
+        <div class="upload-zone" id="upload-zone"
+          onclick="document.getElementById('file-inp').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleDrop(event)">
+          <div class="upload-icon">📂</div>
+          <div class="upload-title">Drop a file or click to browse</div>
+          <div class="upload-sub">PDF, DOCX, TXT, Images (auto-OCR) · max 20MB<br/>Supports Accounting, Law, Math, Science, Medicine, Engineering &amp; more</div>
+          <div class="type-chips">
+            <span class="type-chip">PDF</span><span class="type-chip">DOCX</span>
+            <span class="type-chip">TXT</span><span class="type-chip">PNG/JPG</span><span class="type-chip">PPTX</span>
+          </div>
+        </div>
+        <input type="file" id="file-inp" style="display:none" accept=".txt,.pdf,.docx,.pptx,.jpg,.jpeg,.png,.csv,.md" onchange="handleFile(event)"/>
+        ${S.extracting ? `<div class="mt12 flex items-center gap8 text-muted text-sm"><div class="spinner spin-sm"></div> Extracting from ${esc(S.uploadedFileName)}…</div>` : ''}
+        ${!S.extracting && S.uploadedFileName ? `
+          <div class="mt12 flex items-center gap8">
+            <div class="file-chip">📄 ${esc(S.uploadedFileName)} <span class="text-muted" style="margin-left:4px">(${S.uploadedText.length.toLocaleString()} chars)</span><button class="file-rm" onclick="clearFile()" title="Remove">✕</button></div>
+            ${subjectTag}
+          </div>` : ''}
+        <div class="divider"></div>
+        <div class="fgrp" style="margin-bottom:0">
+          <label class="flabel">📋 Or paste notes / text</label>
+          <textarea class="ftextarea" id="paste-txt" placeholder="Paste lecture notes, textbook content, review materials, case digests, legal provisions, formulas, or any study material here..." style="min-height:140px" oninput="S.uploadedText=this.value;S.detectedSubject=detectSubject(this.value);renderSubjectHint()">${esc(S.uploadedText)}</textarea>
+        </div>
+        <div id="subject-hint-inline"></div>
+        ${S.uploadedText.length > 80 ? `<div class="content-preview mt12">${esc(S.uploadedText.slice(0,600))}${S.uploadedText.length>600?'\n...':''}</div>` : ''}
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="sec-title mb20">⚙️ Quiz Settings</div>
+
+        <div class="fgrp">
+          <label class="flabel">Difficulty</label>
+          <div class="diff-grid">
+            ${['easy','medium','hard'].map(d=>`
+              <button class="diff-btn ${d}${c.difficulty===d?' sel':''}" onclick="S.genCfg.difficulty='${d}';render()">
+                <div class="diff-emoji">${d==='easy'?'🟢':d==='medium'?'🟡':'🔴'}</div>
+                <div class="diff-name">${d[0].toUpperCase()+d.slice(1)}</div>
+                <div class="diff-desc">${d==='easy'?'Basic recall':d==='medium'?'Understanding':'Deep analysis'}</div>
+              </button>`).join('')}
+          </div>
+        </div>
+
+        <div class="fgrp">
+          <label class="flabel">Questions: <strong id="nq-lbl" class="mono">${c.numQ}</strong></label>
+          <input type="range" min="3" max="50" step="1" value="${c.numQ}"
+            oninput="S.genCfg.numQ=+this.value;document.getElementById('nq-lbl').textContent=this.value"
+            style="width:100%;margin-top:8px;accent-color:var(--accent)"/>
+          <div class="flex jbetween text-xs text-muted mt12"><span>3</span><span>50</span></div>
+        </div>
+
+        <div class="fgrp">
+          <label class="flabel">Question Type</label>
+          <div class="type-grid">
+            ${[['mixed','🔀 Mixed'],['mcq','☑️ MCQ'],['truefalse','✅ True/False'],['short','✏️ Short Answer'],['fillblank','📝 Fill Blank'],['identify','🔍 Identify']].map(([v,l])=>
+              `<button class="type-btn${c.type===v?' sel':''}" onclick="S.genCfg.type='${v}';render()">${l}</button>`
+            ).join('')}
+          </div>
+        </div>
+
+        <div class="fgrp">
+          <label class="flabel">Options</label>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px">
+              <input type="checkbox" ${S.instantFeedback?'checked':''} onchange="S.instantFeedback=this.checked" style="accent-color:var(--accent);width:15px;height:15px"/>
+              Instant feedback after each answer
+            </label>
+            <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px">
+              <input type="checkbox" ${S.timerEnabled?'checked':''} onchange="S.timerEnabled=this.checked;render()" style="accent-color:var(--accent);width:15px;height:15px"/>
+              Enable per-question timer
+            </label>
+          </div>
+          ${S.timerEnabled?`
+            <div style="margin-top:10px">
+              <label class="flabel">Seconds per question: <strong class="mono">${S.timerSec}s</strong></label>
+              <input type="range" min="10" max="120" step="5" value="${S.timerSec}"
+                oninput="S.timerSec=+this.value;render()" style="width:100%;accent-color:var(--accent)"/>
+            </div>`:''}
+        </div>
+
+        <button class="btn btn-primary btn-full btn-lg" id="gen-btn" onclick="doGenerate()">✨ Generate Quiz</button>
+        ${!S.uploadedText ? `<div class="text-xs text-muted text-center mt12">Upload a file or paste text above first</div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderSubjectHint() {
+  const el = document.getElementById('subject-hint-inline');
+  if (!el) return;
+  const subj = S.detectedSubject;
+  if (!subj || subj === 'general') { el.innerHTML = ''; return; }
+  const emoji = {accounting:'💼',law:'⚖️',math:'📐',science:'🔬',medicine:'🩺',engineering:'⚙️',history:'🏛️',economics:'📈',taxation:'🧾'}[subj] || '📖';
+  el.innerHTML = `<div class="subject-detected ${subj} mt12">${emoji} Subject detected: <strong>${subj.charAt(0).toUpperCase()+subj.slice(1)}</strong> — specialized AI mode will activate</div>`;
+}
+
+function pgGeneratePreview() {
+  const qs = S.generatedQs;
+  return `
+  <div class="page-header">
+    <div class="flex jbetween items-center flex-wrap" style="gap:12px">
+      <div>
+        <div class="page-title">📋 Generated Quiz Preview</div>
+        <div class="page-sub">${qs.length} questions generated${S.lastSubject !== 'general' ? ` · <span class="badge b-amber">${S.lastSubject}</span>` : ''}</div>
+      </div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="S.generatedQs=null;render()">← Regenerate</button>
+        <button class="btn btn-secondary" onclick="saveGeneratedQuiz()">💾 Save to Library</button>
+        <button class="btn btn-primary btn-lg" onclick="startGeneratedQuiz()">▶ Start Quiz</button>
+      </div>
+    </div>
+  </div>
+  <div class="card mb20">
+    <div class="flex jbetween items-center mb14">
+      <div class="sec-title">Questions</div>
+      <span class="badge b-green">${qs.length} total</span>
+    </div>
+    <div style="max-height:520px;overflow-y:auto;padding-right:6px">
+      ${qs.map((q, i) => `
+        <div class="preview-q">
+          <div class="preview-q-num">Q${i+1} · ${q.type.toUpperCase()}</div>
+          <div class="preview-q-text">${esc(q.question)}</div>
+          ${q.options ? `<div class="text-sm text-muted" style="margin-bottom:6px">${q.options.map((o,j)=>`<span style="margin-right:12px">${String.fromCharCode(65+j)}) ${esc(o)}</span>`).join('')}</div>` : ''}
+          <div class="preview-q-ans">✓ ${esc(q.answer)}</div>
+          ${q.explanation ? `<div class="text-xs text-muted mt12">${esc(q.explanation)}</div>` : ''}
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── AI GENERATION ─────────────────────────────────
+async function doGenerate() {
+  const content = S.uploadedText.trim();
+  if (!content) { toast('⚠️ Please upload a file or paste text first!', 'error'); return; }
+  const btn = document.getElementById('gen-btn');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spinner spin-sm"></div> Generating…'; }
+
+  const subject = S.detectedSubject || detectSubject(content);
+  S.lastSubject = subject;
+
+  const subjectGuidance = {
+    accounting: `This is ACCOUNTING material (Philippine context — PFRS/IFRS).
+CRITICAL: Include realistic computational problems: journal entries (debit/credit), trial balance, depreciation (SL/DB/SYD/SOYD), inventory (FIFO/LIFO/WA), bank reconciliation, ratio analysis, partnership accounting, corporation accounting, adjusting entries, closing entries, financial statement prep. VERIFY every numerical answer step-by-step. Show formulas in explanations. Use T-account format for journal entries.`,
+    taxation: `This is TAXATION material (Philippine — NIRC/TRAIN Law/CREATE).
+Include computational problems with exact statutory rates. Show step-by-step tax computations. Cite specific sections/articles from the source. Use exact statutory wording. Include VAT, income tax, withholding tax problems where relevant.`,
+    law: `This is LAW/LEGAL material.
+PRESERVE EXACT legal wording and citations from the source. Use situational/bar-exam style questions. Require legal reasoning. Do NOT paraphrase legal rules loosely. Include article/section references where present in the source. Use true/false for definitions and MCQ for application scenarios.`,
+    math: `This is MATHEMATICS material.
+Include derivation and problem-solving questions. VERIFY each numerical answer. Show full step-by-step working in explanations. Ensure all calculations are correct.`,
+    medicine: `This is MEDICAL/CLINICAL material.
+Use precise clinical terminology. Include case-style application questions. Focus on diagnosis, treatment, mechanism, and pharmacology where relevant.`,
+    engineering: `This is ENGINEERING material.
+Include numerical problems with unit verification. Verify formulas and calculations. Show working in explanations.`,
+    science: `This is SCIENCE material.
+Mix conceptual understanding with application questions. Include hypothesis, mechanism, and experimental reasoning.`,
+    general: `Mix understanding, application, and analysis (Bloom's Taxonomy levels 2–4). Avoid purely recall-based questions.`,
+  }[subject] || subjectGuidance.general;
+
+  const estSec = Math.max(12, Math.round(S.genCfg.numQ * 1.2 + content.length / 2000));
+  showGenOverlay(estSec, subject);
+
+  const typeDesc = {
+    mixed: 'a balanced mix of MCQ (50%), true/false (25%), and short answer (25%)',
+    mcq: 'multiple choice ONLY (4 options each, "type":"mcq")',
+    truefalse: 'true/false ONLY ("type":"truefalse")',
+    short: 'short answer ONLY ("type":"short")',
+    fillblank: 'fill-in-the-blank ONLY ("type":"fillblank") — use ___ in the question',
+    identify: 'identification ONLY ("type":"identify")',
+  }[S.genCfg.type];
+
+  const system = `You are an elite, specialized quiz generator and subject-matter expert AI.
+
+ABSOLUTE RULES — violating any of these makes the output INVALID:
+1. Generate questions STRICTLY from the provided study material. NEVER invent facts, names, dates, formulas, values, or laws not present in or directly derivable from the source.
+2. If the material is too thin for the requested count, generate fewer high-quality questions rather than fabricating content.
+3. Every answer MUST be directly verifiable from the source text.
+4. For all computational problems: perform the math step-by-step, double-check the arithmetic, then write the answer.
+5. Avoid duplicate or near-duplicate questions. Vary cognitive levels (recall, understand, apply, analyze).
+6. For MCQ: write 3 plausible distractors based on common misconceptions in the source — never use absurd or obviously wrong options.
+7. Every question must have a clear, educational explanation grounded in the source.
+
+SUBJECT-SPECIFIC RULES:
+${subjectGuidance}
+
+OUTPUT FORMAT: Return ONLY a valid JSON array. No markdown fences. No extra text. No preamble.`;
+
+  const prompt = `Create exactly ${S.genCfg.numQ} ${S.genCfg.difficulty}-difficulty questions of type: ${typeDesc}.
+
+STUDY MATERIAL (ONLY source — do not use outside knowledge):
+"""
+${content.slice(0, 14000)}
+"""
+
+JSON array format:
+[
+  {"type":"mcq","question":"...","options":["A...","B...","C...","D..."],"answer":"A...","explanation":"Step-by-step or concept explanation from source"},
+  {"type":"truefalse","question":"...","options":["True","False"],"answer":"True","explanation":"..."},
+  {"type":"short","question":"...","answer":"concise answer","explanation":"..."}
+]
+
+Rules:
+- mcq: "options" array has EXACTLY 4 strings; "answer" MUST exactly match one option string
+- truefalse: "options":["True","False"]; "answer" is exactly "True" or "False"
+- short/fillblank/identify: no "options" field; "answer" is a concise string
+- Every item must have "explanation" that references the source content
+- Do NOT wrap output in markdown code blocks
+- Return ONLY the JSON array starting with [`;
+
+  try {
+    const rawText = await callClaude({ system, prompt, max_tokens: 8000 });
+    let clean = rawText.replace(/^```[a-z]*\n?/i,'').replace(/\n?```$/,'').trim();
+    const start = clean.indexOf('[');
+    const end = clean.lastIndexOf(']');
+    if (start !== -1 && end !== -1) clean = clean.substring(start, end + 1);
+    const questions = JSON.parse(clean);
+    if (!Array.isArray(questions) || questions.length === 0) throw new Error('Invalid response format');
+    S.generatedQs = questions;
+    hideGenOverlay();
+    render();
+    toast(`✅ Generated ${questions.length} questions!`, 'success');
+  } catch (err) {
+    console.error(err);
+    hideGenOverlay();
+    toast('❌ Generation failed: ' + (err.message || 'Try again'), 'error');
+    if (btn) { btn.disabled = false; btn.innerHTML = '✨ Generate Quiz'; }
+  }
+}
+
+// ── GEN OVERLAY ───────────────────────────────────
+const FACTS_GENERAL = [
+  '🧠 Active recall is ~50% more effective than re-reading.',
+  '⏱ Spaced repetition boosts long-term retention by up to 200%.',
+  '🎯 Testing yourself is one of the most powerful study techniques.',
+  '🌙 Sleep consolidates memories — prioritize rest before exams!',
+  '✍️ Handwritten notes enhance conceptual understanding.',
+  '🍎 We forget ~50% of new info within 24 hours (Ebbinghaus Curve).',
+  '🧘 Pomodoro (25/5 min) sharpens sustained focus.',
+  '🎨 Interleaving topics improves problem-solving transfer.',
+];
+const FACTS_BY_SUBJECT = {
+  accounting: ['💼 Double-entry bookkeeping was formalized by Luca Pacioli in 1494.','📊 IFRS is adopted in 140+ jurisdictions.','🧮 Debits are always on the LEFT side.','🏦 Assets = Liabilities + Equity — always balances.','📑 Audit opinions: unqualified, qualified, adverse, disclaimer.','💸 Depreciation is a non-cash allocation of cost, not an outflow.'],
+  taxation: ['🇵🇭 Philippine NIRC was reformed by the TRAIN Law (RA 10963) in 2017.','📅 Philippine ITRs are generally due April 15.','🧾 Philippine VAT is 12%.','💰 Withholding tax is a pay-as-you-earn mechanism.'],
+  law: ['⚖️ "Ignorantia legis non excusat" — ignorance of the law excuses no one.','📜 The 1987 Philippine Constitution has 18 articles.','🏛 Stare decisis: courts follow precedent for consistency.','✍️ Obligations arise from law, contracts, quasi-contracts, delicts, and quasi-delicts.'],
+  math: ['∞ Cantor proved infinitely many sizes of infinity.','🥧 π has been computed to over 100 trillion digits.','📐 Euler\'s identity links 5 fundamental constants.','🎲 The Monty Hall problem still fools PhDs.'],
+  medicine: ['🫀 Your heart beats ~100,000 times a day.','🧬 The human genome has ~3 billion base pairs.','🧠 The brain uses ~20% of daily caloric energy.'],
+  engineering: ['🌉 Tacoma Narrows collapse (1940) reshaped resonance engineering.','⚡ Ohm\'s Law: V = IR.','🛠 Tolerance stack-up is every engineer\'s nightmare.'],
+  science: ['🔬 A teaspoon of neutron star matter weighs ~6 billion tons.','🌍 Mitochondria have their own DNA.','⚗️ Water expands when it freezes — almost unique among liquids.'],
+  general: [],
+};
+
+let _genTimer = null;
+function pickNextFact(subject) {
+  const pool = [...(FACTS_BY_SUBJECT[subject] || []), ...FACTS_GENERAL];
+  const unseen = pool.map((_,i)=>i).filter(i=>!S.shownFacts.includes(`${subject}:${i}`));
+  if (unseen.length === 0) S.shownFacts = S.shownFacts.filter(k=>!k.startsWith(`${subject}:`));
+  const fresh = pool.map((_,i)=>i).filter(i=>!S.shownFacts.includes(`${subject}:${i}`));
+  const idx = fresh[Math.floor(Math.random()*fresh.length)];
+  S.shownFacts.push(`${subject}:${idx}`);
+  if (S.shownFacts.length > 200) S.shownFacts = S.shownFacts.slice(-100);
+  return pool[idx] || FACTS_GENERAL[0];
+}
+
+function showGenOverlay(estSec, subject = 'general') {
+  const stages = [
+    {label:'📖 Reading material…',done:false},
+    {label:'🔍 Extracting key concepts…',done:false},
+    {label:'🧠 Analyzing content…',done:false},
+    {label:'✍️ Generating questions…',done:false},
+    {label:'✅ Validating answers…',done:false},
+  ];
+  let stageIdx = 0;
+  let currentFact = pickNextFact(subject);
+  const subjectLabel = subject !== 'general' ? ` <span class="badge b-amber" style="font-size:11px">${subject}</span>` : '';
+  const stagesHtml = stages.map((s,i) => `<div class="gen-stage-item" id="gen-stage-${i}">${s.label}</div>`).join('');
+  document.getElementById('gen-mount').innerHTML = `
+    <div class="gen-overlay">
+      <div class="gen-card">
+        <div class="gen-spinner"></div>
+        <div class="gen-title">✨ Crafting your quiz…${subjectLabel}</div>
+        <div class="gen-eta">Estimated: <strong id="gen-eta">~${estSec}s</strong></div>
+        <div class="gen-progress"><div class="gen-progress-bar" id="gen-bar"></div></div>
+        <div class="gen-stages">${stagesHtml}</div>
+        <div class="gen-fact" id="gen-fact">${currentFact}</div>
+      </div>
+    </div>`;
+  const start = Date.now();
+  if (_genTimer) clearInterval(_genTimer);
+  _genTimer = setInterval(() => {
+    const elapsed = (Date.now()-start)/1000;
+    const pct = elapsed < estSec ? Math.min(93, (elapsed/estSec)*93) : Math.min(99, 93+(elapsed-estSec)*0.4);
+    const bar = document.getElementById('gen-bar');
+    if (bar) bar.style.width = pct + '%';
+    const eta = document.getElementById('gen-eta');
+    if (eta) { const r = Math.max(0,Math.round(estSec-elapsed)); eta.textContent = r>0?`~${r}s remaining`:'Almost there…'; }
+    const newStage = Math.min(stages.length-1, Math.floor((pct/100)*stages.length));
+    if (newStage !== stageIdx) {
+      const old = document.getElementById('gen-stage-'+stageIdx);
+      if (old) { old.classList.remove('active'); old.classList.add('done'); old.innerHTML = '✓ '+stages[stageIdx].label.replace(/^[^\s]+\s/,''); }
+      stageIdx = newStage;
+      const neo = document.getElementById('gen-stage-'+stageIdx);
+      if (neo) neo.classList.add('active');
+    }
+    if (Math.floor(elapsed) % 5 === 0 && elapsed > 0) {
+      const next = pickNextFact(subject);
+      if (next !== currentFact) {
+        currentFact = next;
+        const fEl = document.getElementById('gen-fact');
+        if (fEl) { fEl.style.animation='none'; void fEl.offsetHeight; fEl.style.animation='fadein .5s'; fEl.textContent=currentFact; }
+      }
+    }
+  }, 250);
+}
+
+function hideGenOverlay() {
+  if (_genTimer) { clearInterval(_genTimer); _genTimer = null; }
+  document.getElementById('gen-mount').innerHTML = '';
+}
+
+function startGeneratedQuiz() {
+  S.currentQuiz = { id: Date.now(), title: 'AI Generated Quiz', emoji: '✨', _questions: [...S.generatedQs], subject: S.lastSubject };
+  S.qIdx = 0; S.answers = []; S.xpAwardedForSession = false;
+  S._currentTimerSec = S.timerSec;
+  go('quiz');
+}
+
+async function saveGeneratedQuiz() {
+  if (!S.generatedQs?.length) return;
+  const title = S.uploadedFileName ? S.uploadedFileName.replace(/\.[^.]+$/,'') : 'AI Generated Quiz';
+  const quiz = {
+    id: Date.now(), title, emoji: '✨',
+    difficulty: S.genCfg.difficulty, type: S.genCfg.type,
+    subject: S.lastSubject, date: new Date().toLocaleDateString(), score: 0,
+    _questions: [...S.generatedQs]
+  };
+  S.quizzes.unshift(quiz);
+  toast('💾 Quiz saved to library!', 'success');
+  render();
+}
+
+// ── QUIZ RUNNER ────────────────────────────────────
+function startQuiz(id) {
+  const q = S.quizzes.find(x => x.id === id);
+  if (!q?._questions?.length) { toast('This quiz has no questions.'); return; }
+  S.currentQuiz = q;
+  S.qIdx = 0; S.answers = []; S.xpAwardedForSession = false;
+  S._currentTimerSec = S.timerSec;
+  go('quiz');
+}
+
+function pgQuiz() {
+  const quiz = S.currentQuiz;
+  if (!quiz) return pgHome();
+  const qs = quiz._questions;
+  if (!qs?.length) return pgHome();
+  const q = qs[S.qIdx];
+  const answered = S.answers[S.qIdx];
+  const pct = Math.round((S.qIdx / qs.length) * 100);
+  const letters = ['A','B','C','D','E','F'];
+
+  const timerHtml = S.timerEnabled
+    ? `<div class="timer-badge${S._currentTimerSec<=10?' warn':''}" id="timer-el">⏱ <span id="timer-sec" class="mono">${S._currentTimerSec}</span>s</div>`
+    : '';
+
+  let inputHtml = '';
+  if (q.type === 'mcq' || q.type === 'truefalse') {
+    const opts = q.options || ['True','False'];
+    inputHtml = `<div class="options">
+      ${opts.map((opt, i) => {
+        let cls = 'opt-btn';
+        if (answered !== undefined) {
+          cls += ' disabled';
+          if (opt === q.answer) cls += ' correct';
+          else if (opt === answered) cls += ' wrong';
+        }
+        return `<button class="${cls}" onclick="submitMCQ(${i})" ${answered!==undefined?'disabled':''}>
+          <span class="opt-letter">${letters[i]}</span>${esc(opt)}
+        </button>`;
+      }).join('')}
+    </div>`;
+  } else {
+    inputHtml = `<div>
+      <input class="finput" type="text" id="short-inp" placeholder="Type your answer…"
+        style="font-size:15px;padding:13px 16px"
+        ${answered!==undefined?`disabled value="${esc(answered)}"`:''}
+        onkeydown="if(event.key==='Enter')submitShort()"/>
+      ${answered===undefined?`<button class="btn btn-primary mt12" onclick="submitShort()">Submit Answer →</button>`:''}
+    </div>`;
+  }
+
+  let feedbackHtml = '';
+  if (answered !== undefined && S.instantFeedback) {
+    const ok = checkAnswer(answered, q);
+    feedbackHtml = `<div class="feedback ${ok?'fb-ok':'fb-wrong'}">
+      <div class="fb-title">${ok?'✅ Correct!':'❌ Incorrect'}</div>
+      ${!ok?`<div class="fb-body">Correct answer: <strong>${esc(q.answer)}</strong></div>`:''}
+      ${q.explanation?`<div class="fb-body">${esc(q.explanation)}</div>`:''}
+    </div>`;
+  }
+
+  const subjectEmoji = {accounting:'💼',law:'⚖️',math:'📐',science:'🔬',medicine:'🩺',general:'📖'}[quiz.subject||'general']||'📝';
+
+  return `
+  <div class="page-header">
+    <div class="flex jbetween items-center" style="flex-wrap:wrap;gap:10px">
+      <div class="flex items-center gap12">
+        <button class="btn btn-ghost btn-sm" onclick="exitQuiz()">← Exit</button>
+        <div class="sec-title">${quiz.emoji} ${esc(quiz.title)}</div>
+        ${quiz.subject && quiz.subject!=='general' ? `<span class="badge b-amber">${subjectEmoji} ${quiz.subject}</span>` : ''}
+      </div>
+      ${timerHtml}
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-info">
+      <span>Question ${S.qIdx+1} of ${qs.length}</span>
+      <span class="mono">${pct}% complete</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Q${S.qIdx+1} <span class="q-type-pill">${(q.type||'mcq').toUpperCase()}</span></div>
+    <div class="q-text">${esc(q.question)}</div>
+    ${inputHtml}
+    ${feedbackHtml}
+  </div>
+
+  ${answered!==undefined?`
+  <div class="flex jbetween mt24">
+    ${S.qIdx>0?`<button class="btn btn-secondary" onclick="prevQ()">← Previous</button>`:'<div></div>'}
+    <button class="btn btn-primary btn-lg" onclick="${S.qIdx<qs.length-1?'nextQ()':'finishQuiz()'}">
+      ${S.qIdx<qs.length-1?'Next Question →':'🎉 See Results'}
+    </button>
+  </div>`:'<div style="margin-top:22px"></div>'}`;
+}
+
+function checkAnswer(userAns, q) {
+  if (!userAns || userAns === '__timeout__') return false;
+  const correct = String(q.answer).trim().toLowerCase();
+  const user = String(userAns).trim().toLowerCase();
+  if (q.type === 'mcq' || q.type === 'truefalse') return user === correct;
+  return user === correct || (correct.length > 2 && user.includes(correct));
+}
+
+function submitMCQ(optIdx) {
+  if (S.answers[S.qIdx] !== undefined) return;
+  const q = S.currentQuiz._questions[S.qIdx];
+  const opts = q.options || ['True','False'];
+  recordAnswer(opts[optIdx], q);
+}
+
+function submitShort() {
+  const val = document.getElementById('short-inp')?.value?.trim();
+  if (!val) { toast('⚠️ Please type an answer first.'); return; }
+  recordAnswer(val, S.currentQuiz._questions[S.qIdx]);
+}
+
+function recordAnswer(ans, q) {
+  if (S.answers[S.qIdx] !== undefined) return;
+  S.answers[S.qIdx] = ans;
+  S.totalAnswered++;
+  const ok = checkAnswer(ans, q);
+  if (ok) {
+    S.totalCorrect++;
+    S.weeklyData[new Date().getDay()] = Math.min(100, (S.weeklyData[new Date().getDay()]||0) + 10);
+  } else {
+    if (!S.mistakes.some(m => m.question === q.question)) {
+      S.mistakes.push({ question: q.question, yourAnswer: ans, correct: q.answer, explanation: q.explanation, subject: S.currentQuiz?.subject });
+    }
+  }
+  stopTimer();
+  if (!S.instantFeedback) setTimeout(() => nextQ(), 350);
+  else render();
+}
+
+function nextQ() {
+  const qs = S.currentQuiz._questions;
+  if (S.qIdx < qs.length - 1) {
+    S.qIdx++;
+    S._currentTimerSec = S.timerSec;
+    render();
+    if (S.timerEnabled) startTimer();
+  }
+}
+function prevQ() { if (S.qIdx > 0) { S.qIdx--; stopTimer(); render(); } }
+function finishQuiz() { stopTimer(); S.page = 'results'; render(); }
+function exitQuiz() { stopTimer(); S.currentQuiz = null; go('home'); }
+function retakeQuiz() { S.qIdx = 0; S.answers = []; S.xpAwardedForSession = false; S._currentTimerSec = S.timerSec; go('quiz'); }
+
+function startTimer() {
+  stopTimer();
+  S._currentTimerSec = S.timerSec;
+  S._timerInterval = setInterval(() => {
+    S._currentTimerSec--;
+    const el = document.getElementById('timer-sec');
+    const wrap = document.getElementById('timer-el');
+    if (el) el.textContent = S._currentTimerSec;
+    if (wrap && S._currentTimerSec <= 10) wrap.classList.add('warn');
+    if (S._currentTimerSec <= 0) {
+      stopTimer();
+      recordAnswer('__timeout__', S.currentQuiz._questions[S.qIdx]);
+    }
+  }, 1000);
+}
+function stopTimer() {
+  if (S._timerInterval) { clearInterval(S._timerInterval); S._timerInterval = null; }
+}
+
+// ── RESULTS ────────────────────────────────────────
+function pgResults() {
+  const quiz = S.currentQuiz;
+  if (!quiz) return pgHome();
+  const qs = quiz._questions || [];
+  const total = qs.length;
+  if (!total) return pgHome();
+  const correctCount = S.answers.filter((a, i) => checkAnswer(a, qs[i])).length;
+  const pct = Math.round(correctCount / total * 100);
+  const grade = pct>=90?'Excellent! 🏆':pct>=75?'Great job! 🎉':pct>=60?'Good effort! 📚':'Keep studying! 💪';
+
+  if (!S.xpAwardedForSession) {
+    S.xpAwardedForSession = true;
+    const earned = Math.max(5, Math.round(pct / 5));
+    addXP(earned);
+    if (pct >= 75) S.streak++;
+    const q = S.quizzes.find(x => x.id === quiz.id);
+    if (q) q.score = pct;
+    S.performanceHistory.unshift({ date: new Date().toLocaleDateString(), score: pct, title: quiz.title });
+    if (pct >= 80) launchConfetti();
+  }
+
+  const reviewRows = qs.map((q, i) => {
+    const a = S.answers[i];
+    const ok = checkAnswer(a, q);
+    return `<div style="padding:13px 0;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start">
+      <div style="width:24px;height:24px;border-radius:50%;background:${ok?'var(--green)':'var(--red)'};flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700">${ok?'✓':'✗'}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px;line-height:1.4">${esc(q.question)}</div>
+        ${!ok?`<div class="text-sm" style="margin-bottom:3px">Your answer: <span style="color:var(--red)">${esc(a||'(none)')}</span> · Correct: <span style="color:var(--green)">${esc(q.answer)}</span></div>`:''}
+        ${q.explanation&&!ok?`<div class="text-xs text-muted">${esc(q.explanation)}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="result-center">
+    <div class="score-ring" style="--p:${pct}%"><span>${pct}%</span></div>
+    <div class="result-title">${grade}</div>
+    <div class="result-sub">You answered ${correctCount} of ${total} correctly</div>
+    <div class="result-metrics">
+      <div class="rm"><div class="rm-val" style="color:var(--green)">${correctCount}</div><div class="rm-lbl">Correct</div></div>
+      <div class="rm"><div class="rm-val" style="color:var(--red)">${total-correctCount}</div><div class="rm-lbl">Wrong</div></div>
+      <div class="rm"><div class="rm-val" style="color:var(--amber)">+${Math.max(5,Math.round(pct/5))} XP</div><div class="rm-lbl">Earned</div></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-secondary btn-lg" onclick="go('mistakes')">🎯 Review Mistakes</button>
+      <button class="btn btn-secondary btn-lg" onclick="go('flashcards')">🃏 Flashcards</button>
+      <button class="btn btn-primary btn-lg" onclick="retakeQuiz()">🔄 Retake</button>
+      <button class="btn btn-ghost btn-lg" onclick="go('home')">🏠 Home</button>
+    </div>
+  </div>
+  <div class="card mt24" style="max-width:700px;margin:24px auto 0">
+    <div class="sec-title mb14">Question Review</div>
+    ${reviewRows}
+  </div>`;
+}
+
+function launchConfetti() {
+  const colors = ['var(--accent)','var(--green)','var(--amber)','var(--pink)','var(--teal)'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random()*100+'vw';
+    el.style.top = '-20px';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDuration = (1.5+Math.random()*2)+'s';
+    el.style.animationDelay = Math.random()*0.8+'s';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+}
+
+// ── CUSTOM QUIZ CREATOR ────────────────────────────
+function pgCreate() {
+  const qs = S.customQs;
+  return `
+  <div class="page-header">
+    <div class="flex jbetween items-center flex-wrap" style="gap:10px">
+      <div><div class="page-title">✏️ Custom Quiz Creator</div><div class="page-sub">Build your own quiz from scratch</div></div>
+      <div style="display:flex;gap:9px">
+        ${qs.length>0?`<button class="btn btn-success" onclick="launchCustom()">▶ Start (${qs.length}Q)</button>`:''}
+        <button class="btn btn-secondary" onclick="saveCustom()">💾 Save Quiz</button>
+      </div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="sec-title mb14">Add a Question</div>
+      <div class="fgrp">
+        <label class="flabel">Type</label>
+        <select class="fselect" id="cq-type" onchange="toggleCustomOptions()">
+          <option value="mcq">Multiple Choice (MCQ)</option>
+          <option value="truefalse">True / False</option>
+          <option value="short">Short Answer</option>
+          <option value="fillblank">Fill in the Blank</option>
+          <option value="identify">Identification</option>
+        </select>
+      </div>
+      <div class="fgrp">
+        <label class="flabel">Question</label>
+        <textarea class="ftextarea" id="cq-text" placeholder="Enter your question… (use ___ for blanks in fill-in-the-blank)" style="min-height:75px"></textarea>
+      </div>
+      <div id="cq-opts-wrap" class="fgrp">
+        <label class="flabel">Options (MCQ)</label>
+        ${['A','B','C','D'].map(l=>`<input class="finput" id="cq-opt-${l}" placeholder="Option ${l}" style="margin-bottom:7px"/>`).join('')}
+      </div>
+      <div class="fgrp">
+        <label class="flabel">Correct Answer</label>
+        <input class="finput" id="cq-ans" placeholder="e.g. Mitochondria, or exact text of correct option"/>
+      </div>
+      <div class="fgrp">
+        <label class="flabel">Explanation (optional)</label>
+        <input class="finput" id="cq-expl" placeholder="Why is this the correct answer?"/>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="addCustomQ()">+ Add Question</button>
+    </div>
+    <div class="card">
+      <div class="sec-title mb14">Questions (${qs.length})</div>
+      ${qs.length===0
+        ?`<div class="text-center text-muted" style="padding:36px"><div style="font-size:36px;margin-bottom:12px">📝</div>Add your first question!</div>`
+        :qs.map((q,i)=>`
+          <div style="padding:11px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:7px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:#fff">${i+1}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13.5px;font-weight:600;line-height:1.4">${esc(q.question)}</div>
+              <div class="text-xs text-muted mt12">${q.type} · ✓ ${esc(q.answer)}</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removeCustomQ(${i})">✕</button>
+          </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function toggleCustomOptions() {
+  const type = document.getElementById('cq-type')?.value;
+  const wrap = document.getElementById('cq-opts-wrap');
+  if (wrap) wrap.style.display = type==='mcq' ? '' : 'none';
+}
+
+function addCustomQ() {
+  const type = document.getElementById('cq-type')?.value;
+  const question = document.getElementById('cq-text')?.value?.trim();
+  const answer = document.getElementById('cq-ans')?.value?.trim();
+  const explanation = document.getElementById('cq-expl')?.value?.trim();
+  if (!question) { toast('⚠️ Question text required.'); return; }
+  if (!answer) { toast('⚠️ Correct answer required.'); return; }
+  let options;
+  if (type === 'mcq') {
+    options = ['A','B','C','D'].map(l=>document.getElementById('cq-opt-'+l)?.value?.trim()).filter(Boolean);
+    if (options.length < 2) { toast('⚠️ Add at least 2 options for MCQ.'); return; }
+  } else if (type === 'truefalse') {
+    options = ['True','False'];
+  }
+  S.customQs.push({ type, question, options, answer, explanation });
+  toast('✅ Question added!', 'success');
+  render();
+}
+
+function removeCustomQ(i) { S.customQs.splice(i, 1); render(); }
+function launchCustom() {
+  if (!S.customQs.length) { toast('Add at least one question first.'); return; }
+  S.currentQuiz = { id: Date.now(), title: 'Custom Quiz', emoji: '✏️', _questions: [...S.customQs] };
+  S.qIdx = 0; S.answers = []; S.xpAwardedForSession = false;
+  go('quiz');
+}
+function saveCustom() {
+  if (!S.customQs.length) { toast('⚠️ No questions to save.'); return; }
+  S.quizzes.unshift({ id: Date.now(), title: 'Custom Quiz', emoji: '✏️', difficulty: 'custom', type: 'mixed', date: new Date().toLocaleDateString(), score: 0, _questions: [...S.customQs] });
+  toast('💾 Saved to library!', 'success');
+  render();
+}
+
+// ── LIBRARY ────────────────────────────────────────
+function pgLibrary() {
+  const subjectColors = {accounting:'b-amber',law:'b-purple',math:'b-teal',science:'b-green',medicine:'b-red',engineering:'b-orange',general:'',custom:''};
+  let filtered = S.quizzes;
+  if (S.libSearch) filtered = filtered.filter(q => q.title.toLowerCase().includes(S.libSearch.toLowerCase()) || (q.subject||'').includes(S.libSearch.toLowerCase()));
+  if (S.libFilter !== 'all') filtered = filtered.filter(q => q.difficulty === S.libFilter || q.subject === S.libFilter);
+
+  const subjects = [...new Set(S.quizzes.map(q=>q.subject||'general').filter(Boolean))];
+
+  return `
+  <div class="page-header">
+    <div class="flex jbetween items-center" style="flex-wrap:wrap;gap:12px">
+      <div><div class="page-title">📚 My Library</div><div class="page-sub">${S.quizzes.length} saved quiz${S.quizzes.length!==1?'zes':''}</div></div>
+      <button class="btn btn-primary" onclick="go('generate')">+ New Quiz</button>
+    </div>
+  </div>
+
+  <div class="lib-toolbar">
+    <div class="lib-search">
+      <span class="lib-search-icon">🔍</span>
+      <input class="finput" placeholder="Search quizzes…" value="${esc(S.libSearch)}" oninput="S.libSearch=this.value;render()" style="padding-left:38px"/>
+    </div>
+    <select class="fselect" style="width:auto;min-width:140px" onchange="S.libFilter=this.value;render()">
+      <option value="all" ${S.libFilter==='all'?'selected':''}>All quizzes</option>
+      <option value="easy" ${S.libFilter==='easy'?'selected':''}>Easy</option>
+      <option value="medium" ${S.libFilter==='medium'?'selected':''}>Medium</option>
+      <option value="hard" ${S.libFilter==='hard'?'selected':''}>Hard</option>
+      ${subjects.map(s=>`<option value="${s}" ${S.libFilter===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}
+    </select>
+  </div>
+
+  ${filtered.length===0
+    ?`<div class="card text-center" style="padding:56px"><div style="font-size:44px;margin-bottom:14px">📭</div><div class="sec-title mb14">No quizzes found</div><button class="btn btn-primary" onclick="go('generate')">Generate your first quiz</button></div>`
+    :`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px">
+      ${filtered.map(q=>`
+        <div class="card card-hover" style="cursor:pointer" onclick="startQuiz(${q.id})">
+          <div class="flex jbetween items-center mb14">
+            <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-size:22px">${q.emoji}</div>
+            <div style="display:flex;gap:6px;align-items:center">
+              ${q.subject&&q.subject!=='general'?`<span class="badge ${subjectColors[q.subject]||'b-purple'}" style="font-size:10px">${q.subject}</span>`:''}
+              <span class="badge ${q.difficulty==='easy'?'b-green':q.difficulty==='medium'?'b-amber':q.difficulty==='hard'?'b-red':''}">${q.difficulty||'custom'}</span>
+            </div>
+          </div>
+          <div class="sec-title" style="font-size:15px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(q.title)}</div>
+          <div class="text-sm text-muted">${(q._questions||[]).length} questions · ${q.type||'mixed'}</div>
+          <div class="divider"></div>
+          <div class="flex jbetween items-center">
+            <div class="text-sm text-muted">${q.date}</div>
+            <div style="font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;color:${(q.score||0)>=80?'var(--green)':(q.score||0)>=60?'var(--amber)':'var(--text3)'}">
+              ${q.score?q.score+'%':'—'}
+            </div>
+          </div>
+          <div style="display:flex;gap:7px;margin-top:12px">
+            <button class="btn btn-primary btn-sm" style="flex:1" onclick="event.stopPropagation();startQuiz(${q.id})">▶ Start</button>
+            <button class="btn btn-danger btn-sm btn-icon" onclick="event.stopPropagation();deleteQuiz(${q.id})" title="Delete">🗑</button>
+          </div>
+        </div>`).join('')}
+    </div>`}`;
+}
+
+function deleteQuiz(id) {
+  if (!confirm('Delete this quiz?')) return;
+  S.quizzes = S.quizzes.filter(q => q.id !== id);
+  toast('🗑 Quiz deleted');
+  render();
+}
+
+// ── FLASHCARDS ─────────────────────────────────────
+function pgFlashcards() {
+  // Build cards from all saved quizzes + current generated questions
+  const allQs = [
+    ...(S.generatedQs || []),
+    ...S.quizzes.flatMap(q => q._questions || [])
+  ].filter(q => q.question && q.answer);
+  const fc = allQs.length > 0 ? allQs : [
+    {question:'What is the powerhouse of the cell?', answer:'Mitochondria'},
+    {question:'What is the accounting equation?', answer:'Assets = Liabilities + Equity'},
+    {question:'Ignorantia legis non excusat means?', answer:'Ignorance of the law excuses no one'},
+  ];
+  S._fcCards = fc;
+  const idx = Math.min(S.fcIdx, fc.length-1);
+  const card = fc[idx];
+  const progress = Math.round((idx+1)/fc.length*100);
+
+  return `
+  <div class="page-header">
+    <div class="flex jbetween items-center" style="flex-wrap:wrap;gap:10px">
+      <div><div class="page-title">🃏 Flashcard Mode</div><div class="page-sub">${fc.length} cards from your study materials</div></div>
+      <div class="flex gap8">
+        <button class="btn btn-secondary btn-sm" onclick="shuffleFlashcards()">🔀 Shuffle</button>
+      </div>
+    </div>
+  </div>
+  <div style="max-width:580px;margin:0 auto">
+    <div class="fc-wrap">
+      <div class="fc${S.fcFlipped?' flipped':''}" onclick="flipFC()">
+        <div class="fc-face fc-front">
+          <div class="fc-side-label">Question ${idx+1} of ${fc.length}</div>
+          <div class="fc-content">${esc(card.question)}</div>
+          <div class="fc-hint">Click to reveal answer</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-side-label">Answer</div>
+          <div class="fc-content">${esc(card.answer)}</div>
+          ${card.explanation ? `<div class="fc-hint">${esc(card.explanation.slice(0,80))}${card.explanation.length>80?'…':''}</div>` : ''}
+        </div>
+      </div>
+      <div class="prog-track mt16" style="height:4px"><div class="prog-fill" style="width:${progress}%"></div></div>
+      <div class="fc-nav mt16">
+        <button class="btn btn-secondary" onclick="fcPrev()">← Prev</button>
+        <div class="fc-counter">${idx+1} / ${fc.length}</div>
+        <button class="btn btn-secondary" onclick="fcNext()">Next →</button>
+      </div>
+      <div style="display:flex;gap:11px;justify-content:center;margin-top:16px">
+        <button class="btn btn-danger btn-sm" onclick="fcMark('hard')">😓 Hard</button>
+        <button class="btn btn-ghost btn-sm" onclick="fcMark('skip')">⏭ Skip</button>
+        <button class="btn btn-success btn-sm" onclick="fcMark('good')">✅ Got it!</button>
+      </div>
+    </div>
+    <div class="card mt24">
+      <div class="sec-title mb14">All Cards (${fc.length})</div>
+      <div style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:7px">
+        ${fc.map((c,i)=>`
+          <div style="padding:9px 13px;background:${i===idx?'rgba(88,101,242,.1)':'var(--bg3)'};
+            border-radius:9px;border:1px solid ${i===idx?'var(--accent)':'transparent'};
+            cursor:pointer;font-size:13px;transition:all .15s" onclick="S.fcIdx=${i};S.fcFlipped=false;render()">
+            <span style="font-weight:600">${i+1}.</span> ${esc(c.question.slice(0,70))}${c.question.length>70?'…':''}
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function flipFC() { S.fcFlipped = !S.fcFlipped; render(); }
+function fcNext() { if (S.fcIdx < (S._fcCards.length-1)) { S.fcIdx++; S.fcFlipped=false; render(); } }
+function fcPrev() { if (S.fcIdx > 0) { S.fcIdx--; S.fcFlipped=false; render(); } }
+function fcMark(m) {
+  if (m === 'good') addXP(2);
+  fcNext();
+}
+function shuffleFlashcards() {
+  if (!S._fcCards.length) return;
+  const arr = [...S._fcCards];
+  for (let i = arr.length-1; i > 0; i--) { const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  S._fcCards = arr;
+  S.fcIdx = 0; S.fcFlipped = false;
+  toast('🔀 Cards shuffled!');
+  render();
+}
+
+// ── MISTAKES ────────────────────────────────────────
+function pgMistakes() {
+  return `
+  <div class="page-header">
+    <div class="flex jbetween items-center">
+      <div><div class="page-title">🎯 Mistake Review</div><div class="page-sub">${S.mistakes.length} question${S.mistakes.length!==1?'s':''} to review</div></div>
+      <div style="display:flex;gap:9px">
+        ${S.mistakes.length>0?`<button class="btn btn-primary" onclick="practiceMistakes()">▶ Practice All</button><button class="btn btn-danger btn-sm" onclick="clearAllMistakes()">Clear All</button>`:''}
+      </div>
+    </div>
+  </div>
+  ${S.mistakes.length===0
+    ?`<div class="card text-center" style="padding:56px"><div style="font-size:44px;margin-bottom:14px">🎉</div><div class="sec-title mb14">No mistakes yet!</div><div class="text-muted">Keep taking quizzes to see errors here.</div></div>`
+    :S.mistakes.map((m,i)=>`
+      <div class="card mb14">
+        <div class="flex jbetween items-center mb12">
+          <span class="q-type-pill">MISTAKE ${i+1}${m.subject&&m.subject!=='general'?' · '+m.subject:''}</span>
+          <button class="btn btn-ghost btn-sm" onclick="removeMistake(${i})">✓ Mark Fixed</button>
+        </div>
+        <div style="font-family:'Clash Display',sans-serif;font-size:15px;font-weight:600;margin-bottom:10px;line-height:1.4">${esc(m.question)}</div>
+        <div style="display:flex;gap:16px;font-size:13.5px;flex-wrap:wrap">
+          <div>Your answer: <span style="color:var(--red);font-weight:600">${esc(m.yourAnswer||'(none)')}</span></div>
+          <div>Correct: <span style="color:var(--green);font-weight:600">${esc(m.correct)}</span></div>
+        </div>
+        ${m.explanation?`<div class="text-sm text-muted mt12" style="border-left:3px solid var(--accent);padding-left:12px;line-height:1.55">${esc(m.explanation)}</div>`:''}
+      </div>`).join('')}`;
+}
+
+function removeMistake(i) { S.mistakes.splice(i, 1); render(); }
+function clearAllMistakes() { if (confirm('Clear all mistakes?')) { S.mistakes = []; render(); } }
+function practiceMistakes() {
+  const qs = S.mistakes.map(m => ({ type:'short', question:m.question, answer:m.correct, explanation:m.explanation }));
+  S.currentQuiz = { id: Date.now(), title:'Mistake Review', emoji:'🎯', _questions:qs };
+  S.qIdx = 0; S.answers = []; S.xpAwardedForSession = false;
+  go('quiz');
+}
+
+// ── AI ASSISTANT ────────────────────────────────────
+function pgAssistant() {
+  const msgs = S.chatHistory.map(m => `
+    <div class="chat-row ${m.role}">
+      <div class="chat-av${m.role==='ai'?' ai':''}">${m.role==='ai'?'⚡':'👤'}</div>
+      <div class="chat-bubble ${m.role}">${esc(m.text).replace(/\n/g,'<br/>')}</div>
+    </div>`).join('');
+
+  const typingHtml = S.chatTyping ? `<div class="chat-row ai"><div class="chat-av ai">⚡</div><div class="chat-bubble ai"><div class="chat-typing"><span></span><span></span><span></span></div></div></div>` : '';
+
+  const ctx = S.uploadedText ? `material uploaded (${S.uploadedText.length.toLocaleString()} chars)` : 'no material uploaded';
+  const subjectCtx = S.detectedSubject && S.detectedSubject !== 'general' ? ` · ${S.detectedSubject} mode` : '';
+
+  const quickPrompts = ['Summarize the uploaded material','What are the key concepts to focus on?','Create 5 practice questions from this','Explain the most difficult topic here','What formulas or rules should I memorize?','Give me a study plan for this material'];
+
+  return `
+  <div class="page-header">
+    <div class="page-title">🤖 AI Study Assistant</div>
+    <div class="page-sub">Ask questions about your material · ${ctx}${subjectCtx}</div>
+  </div>
+  <div style="max-width:740px">
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-size:18px">⚡</div>
+          <div><div style="font-family:'Clash Display',sans-serif;font-weight:700">QuizCraft AI Assistant</div><div style="font-size:12px;color:var(--green)">● Active</div></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="S.chatHistory=[];render()">Clear chat</button>
+      </div>
+      <div class="chat-msgs" id="chat-msgs">
+        ${!msgs ? `<div class="chat-row ai"><div class="chat-av ai">⚡</div><div class="chat-bubble ai">Hi! I'm your AI study assistant. Upload some study material and ask me anything — I can explain concepts, create quizzes, solve problems, and more!</div></div>` : msgs}
+        ${typingHtml}
+      </div>
+      <div class="chat-input-row">
+        <input class="finput" type="text" id="chat-inp" placeholder="Ask anything about your material…" style="flex:1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"/>
+        <button class="btn btn-primary" onclick="sendChat()">Send →</button>
+      </div>
+    </div>
+    <div style="margin-top:13px;display:flex;flex-wrap:wrap;gap:8px">
+      ${quickPrompts.map(p=>`<button class="btn btn-secondary btn-sm" onclick="sendChatMsg('${p.replace(/'/g,"&#39;")}')">${p}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function scrollChat() {
+  const el = document.getElementById('chat-msgs');
+  if (el) el.scrollTop = el.scrollHeight;
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chat-inp');
+  const msg = inp?.value?.trim();
+  if (!msg) return;
+  inp.value = '';
+  await sendChatMsg(msg);
+}
+
+async function sendChatMsg(msg) {
+  S.chatHistory.push({ role:'user', text:msg });
+  S.chatTyping = true;
+  render(); scrollChat();
+
+  const context = S.uploadedText
+    ? `The student has uploaded study material:\n"""\n${S.uploadedText.slice(0,3000)}\n"""\n\nSubject detected: ${S.detectedSubject || 'general'}\n\n`
+    : 'No study material uploaded. Encourage the student to upload material in the AI Generate page.\n\n';
+
+  const system = `You are an expert AI study assistant specializing in helping students understand their uploaded study materials.
+${S.detectedSubject === 'accounting' ? 'You have deep knowledge of Philippine accounting standards (PFRS/IFRS), accounting cycles, financial statements, and CPA board exam preparation.' : ''}
+${S.detectedSubject === 'law' ? 'You have deep knowledge of Philippine law, the Civil Code, Revised Penal Code, Constitutional Law, and bar exam preparation.' : ''}
+${S.detectedSubject === 'taxation' ? 'You have deep knowledge of Philippine taxation (NIRC, TRAIN Law, CREATE Act, VAT, income tax).' : ''}
+Be helpful, educational, and concise. Use bullet points for lists. Show step-by-step for computations.`;
+
+  try {
+    const reply = await callClaude({
+      system,
+      prompt: `${context}Student question: ${msg}\n\nRespond helpfully and educationally. Be concise but thorough.`,
+      max_tokens: 1200
+    });
+    S.chatHistory.push({ role:'ai', text: reply });
+  } catch (err) {
+    S.chatHistory.push({ role:'ai', text:'Sorry, I had trouble connecting. Please try again.' });
+  }
+  S.chatTyping = false;
+  render(); scrollChat();
+}
+
+// ── ANALYTICS ──────────────────────────────────────
+function pgProgress() {
+  const acc = S.totalAnswered > 0 ? Math.round(S.totalCorrect/S.totalAnswered*100) : 0;
+  const quizScores = S.quizzes.filter(q => q.score > 0);
+  const avgScore = quizScores.length > 0 ? Math.round(quizScores.reduce((s,q)=>s+q.score,0)/quizScores.length) : 0;
+
+  const topics = S.performanceHistory.slice(0,6).map(h=>`
+    <div style="margin-bottom:14px">
+      <div class="flex jbetween" style="margin-bottom:7px">
+        <span style="font-size:13.5px;font-weight:600">${esc(h.title)}</span>
+        <span style="font-size:13px;font-weight:700;color:${h.score>=80?'var(--green)':h.score>=60?'var(--amber)':'var(--red)'}">${h.score}%</span>
+      </div>
+      <div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${h.score}%;background:${h.score>=80?'var(--green)':h.score>=60?'var(--amber)':'var(--red)'};border-radius:4px;transition:width .5s"></div>
+      </div>
+    </div>`).join('');
+
+  const historyRows = S.performanceHistory.slice(0,12).map(h=>`
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:11px 0;font-weight:500">${esc(h.title)}</td>
+      <td style="padding:11px 8px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;color:${h.score>=80?'var(--green)':h.score>=60?'var(--amber)':'var(--red)'}">${h.score}%</td>
+      <td style="padding:11px 0;text-align:right;color:var(--text2);font-size:12.5px">${h.date}</td>
+    </tr>`).join('');
+
+  return `
+  <div class="page-header">
+    <div class="page-title">📊 Analytics</div>
+    <div class="page-sub">Your learning journey at a glance</div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card" style="color:var(--accent)">
+      <div class="stat-icon">🎯</div>
+      <div class="stat-val">${acc}%</div>
+      <div class="stat-lbl">Answer Accuracy</div>
+    </div>
+    <div class="stat-card" style="color:var(--teal)">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-val mono">${S.xp}</div>
+      <div class="stat-lbl">Total XP</div>
+    </div>
+    <div class="stat-card" style="color:var(--amber)">
+      <div class="stat-icon">🔥</div>
+      <div class="stat-val">${S.streak}</div>
+      <div class="stat-lbl">Day Streak</div>
+    </div>
+    <div class="stat-card" style="color:var(--green)">
+      <div class="stat-icon">📈</div>
+      <div class="stat-val">${avgScore}%</div>
+      <div class="stat-lbl">Avg Quiz Score</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="sec-title mb20">Recent Quiz Performance</div>
+      ${topics||'<div class="text-muted text-center" style="padding:20px">Complete a quiz to see your performance breakdown.</div>'}
+    </div>
+    <div class="card">
+      <div class="sec-title mb20">Achievements</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${S.totalAnswered>0?'<span class="badge b-purple">🎓 First Quiz</span>':''}
+        ${S.totalAnswered>=50?'<span class="badge b-amber">📚 50 Questions</span>':''}
+        ${S.totalAnswered>=100?'<span class="badge b-teal">💯 100 Questions</span>':''}
+        ${S.streak>=3?`<span class="badge b-amber">🔥 ${S.streak}-Day Streak</span>`:''}
+        ${acc>=80?'<span class="badge b-green">🎯 High Accuracy</span>':''}
+        ${S.quizzes.length>=5?'<span class="badge b-purple">📦 5 Quizzes</span>':''}
+        ${S.xp>=100?`<span class="badge b-teal">⚡ ${S.xp} XP</span>`:''}
+        ${S.mistakes.length===0&&S.totalAnswered>0?'<span class="badge b-green">✨ No Mistakes</span>':''}
+        ${(!S.totalAnswered&&!S.streak)?'<div class="text-muted text-sm">Complete quizzes to earn achievements!</div>':''}
+      </div>
+    </div>
+  </div>
+  ${S.performanceHistory.length>0?`
+  <div class="card mt24">
+    <div class="sec-title mb14">Quiz History</div>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <thead><tr style="border-bottom:1px solid var(--border);color:var(--text2)">
+        <th style="padding:9px 0;text-align:left;font-weight:600">Quiz</th>
+        <th style="padding:9px;text-align:center;font-weight:600">Score</th>
+        <th style="padding:9px;text-align:right;font-weight:600">Date</th>
+      </tr></thead>
+      <tbody>${historyRows}</tbody>
+    </table>
+  </div>`:''}`;
+}
+
+// ═══════════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════════
+function authBtnClick() {
+  if (S.user) { if (confirm('Sign out?')) { S.user=null; updateAuthUI(); toast('👋 Signed out'); } }
+  else showAuthModal();
+}
+function showAuthModal() { S.authError=''; renderAuthModal(); }
+function closeAuthModal() { document.getElementById('auth-mount').innerHTML=''; }
+function setAuthMode(m) { S.authMode=m; S.authError=''; renderAuthModal(); }
+function renderAuthModal() {
+  const m = S.authMode;
+  document.getElementById('auth-mount').innerHTML=`
+    <div class="auth-overlay" onclick="if(event.target===this)closeAuthModal()">
+      <div class="auth-card">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-family:'Clash Display',sans-serif;font-size:24px;font-weight:700">⚡ QuizCraft AI</div>
+          <div style="font-size:13px;color:var(--text2);margin-top:5px">Sign in to sync your progress</div>
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab ${m==='login'?'active':''}" onclick="setAuthMode('login')">Sign in</button>
+          <button class="auth-tab ${m==='signup'?'active':''}" onclick="setAuthMode('signup')">Sign up</button>
+        </div>
+        ${S.authError?`<div class="auth-err">${esc(S.authError)}</div>`:''}
+        <input class="auth-input" type="email" id="auth-email" placeholder="you@example.com" autocomplete="email"/>
+        <input class="auth-input" type="password" id="auth-pw" placeholder="Password (min 6 chars)"
+          onkeydown="if(event.key==='Enter')doAuth()"/>
+        <button class="btn btn-primary btn-full btn-lg" id="auth-submit" onclick="doAuth()">
+          ${m==='login'?'Sign in →':'Create account →'}
+        </button>
+        <div class="auth-skip"><button onclick="closeAuthModal()">Continue as guest →</button></div>
+      </div>
+    </div>`;
+  setTimeout(()=>document.getElementById('auth-email')?.focus(),50);
+}
+
+async function doAuth() {
+  const email = document.getElementById('auth-email').value.trim();
+  const pw = document.getElementById('auth-pw').value;
+  if (!email||!pw) { S.authError='Email and password are required'; renderAuthModal(); return; }
+  if (pw.length<6) { S.authError='Password must be at least 6 characters'; renderAuthModal(); return; }
+  // Demo auth (no real backend — just simulate)
+  S.user = { email, id: 'demo-' + Date.now() };
+  closeAuthModal();
+  updateAuthUI();
+  toast('👋 Welcome, '+email.split('@')[0]+'!', 'success');
+  render();
+}
+
+function updateAuthUI() {
+  const nameEl = document.getElementById('sb-name');
+  const avEl = document.getElementById('sb-avatar');
+  const btnEl = document.getElementById('auth-btn');
+  if (!nameEl) return;
+  if (S.user) {
+    const email = S.user.email||'Signed in';
+    nameEl.textContent = email.split('@')[0];
+    avEl.textContent = (email[0]||'🎓').toUpperCase();
+    if (btnEl) btnEl.innerHTML = '🚪 Sign out';
+  } else {
+    nameEl.textContent = 'Guest';
+    avEl.textContent = '🎓';
+    if (btnEl) btnEl.innerHTML = '🔐 Sign in';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
